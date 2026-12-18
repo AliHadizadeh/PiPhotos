@@ -1,5 +1,5 @@
 # Immich machine-learning containers for a GPU machine (Windows with Docker Desktop, or Linux).
-# One CUDA container for faces and search, one CPU container for OCR.
+# One CUDA container that does the work, and one CPU container as the fallback behind it.
 # The image is pinned to the server version running on the Pi. When Immich on
 # the Pi is upgraded, change the tag here and run `docker compose up -d` again.
 name: immich_remote_ml
@@ -7,7 +7,7 @@ name: immich_remote_ml
 services:
   immich-machine-learning:
     container_name: immich_machine_learning
-    image: ghcr.io/immich-app/immich-machine-learning:v3-cuda   # pin to the version running on the Pi
+    image: ghcr.io/immich-app/immich-machine-learning:v4-cuda   # pin to the version running on the Pi
     deploy:
       resources:
         reservations:
@@ -20,6 +20,8 @@ services:
       MACHINE_LEARNING_WORKERS: "1"     # one per GPU
       # Max concurrent inferences per worker. ONNX Runtime's GPU memory arena grows with
       # concurrency and never shrinks, so this bounds how much of each card gets used.
+      # With Immich 4's default model files expect 7 to 8 GB per card with search, faces
+      # and text recognition loaded.
       MACHINE_LEARNING_REQUEST_THREADS: "4"
     volumes:
       - model-cache:/cache      # downloaded models (a few GB) survive restarts
@@ -27,12 +29,13 @@ services:
       - "3003:3003"             # the Pi talks to http://<gpu-machine>:3003
     restart: unless-stopped
 
-  # CPU-only twin for OCR: in v3.3.5 the OCR models fail on CUDA for about one image
-  # in five, and failed requests fall through to the next URL in Immich's list.
+  # CPU-only twin, second in Immich's address list: it takes a request when the GPU
+  # container fails or restarts. With Immich 3's model files it had to come first,
+  # because text recognition failed on CUDA for about one image in five.
   # Same models, same cache volume, published on port 3004.
   immich-machine-learning-cpu:
     container_name: immich_machine_learning_cpu
-    image: ghcr.io/immich-app/immich-machine-learning:v3        # same version as above
+    image: ghcr.io/immich-app/immich-machine-learning:v4        # same version as above
     volumes:
       - model-cache:/cache
     ports:

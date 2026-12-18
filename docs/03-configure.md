@@ -73,8 +73,8 @@ Save the difference between your settings and the defaults. You will want it aft
 
 ```bash
 KEY=$(cat ~/.config/immich-tools/admin.key)
-curl -s -H "x-api-key: $KEY" http://localhost:2283/api/system-config > my-settings.json
-curl -s -H "x-api-key: $KEY" http://localhost:2283/api/system-config/defaults > defaults.json
+curl -s -H "x-api-key: $KEY" http://localhost:2283/api/admin/config > my-settings.json
+curl -s -H "x-api-key: $KEY" http://localhost:2283/api/admin/config/defaults > defaults.json
 ```
 
 Keep `my-settings.json` with your backup. It contains no passwords unless you configured email.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Configure Immich's own email from the same smtp.json the backup uses: test first through Immich's admin
-endpoint (POST /api/admin/notifications/test-email, which needs transport.secure in v3.3), save only on success."""
+endpoint (POST /api/admin/notifications/test-email, which needs transport.secure since v3.3), save only on success."""
 import json, os, sys, urllib.request, urllib.error
 
 _C = {}
@@ -40,11 +40,12 @@ for port in (int(cfg['port']), 587):
 else:
     sys.exit('Immich could not send through either port; nothing saved')
 
-st, full = api('GET', '/system-config')
+CONFIG = '/admin/config' if api('GET', '/admin/config')[0] == 200 else '/system-config'   # the current route, or the older one
+st, full = api('GET', CONFIG)
 full['notifications']['smtp'] = smtp
-st, res = api('PUT', '/system-config', full)
+st, res = api('PUT', CONFIG, full)
 print('save:', 'HTTP', st, '' if st == 200 else res)
-st, now = api('GET', '/system-config')
+st, now = api('GET', CONFIG)
 n = now['notifications']['smtp']
 print('saved config: enabled', n['enabled'], '| from', n['from'], '| host', n['transport']['host'], 'port', n['transport']['port'],
       '| user', n['transport']['username'], '| secure', n['transport'].get('secure'), '| ignoreCert', n['transport']['ignoreCert'])

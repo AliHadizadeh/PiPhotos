@@ -35,7 +35,7 @@ These come from mistakes that cost data or days. Do not bend them.
 - The Immich API is at `http://localhost:2283/api` on the Pi. The OpenAPI spec of the running version is served by the server; routes change between major versions. Check the route before you use it.
 - Read-only database queries go through `docker exec immich_postgres psql -U postgres -d immich -At -c "..."`. Never write to the database. Every change goes through the API.
 
-## Facts about Immich 3.x that are not in its documentation
+## Facts about Immich 3 and 4 that are not in its documentation
 
 The routes, bodies and tables the tools use are in `docs/appendix-api.md`. Measured rates are in `docs/appendix-numbers.md`.
 
@@ -46,7 +46,11 @@ The routes, bodies and tables the tools use are in `docs/appendix-api.md`. Measu
 - The "required" transcode policy also transcodes 10-bit video.
 - A merge of two named persons of different users is skipped silently unless it runs with the key of the user whose person is merged away.
 - The job queue lives in Valkey without a volume. A restart of the stack discards queued jobs.
-- The test-email route in 3.3 is `POST /api/admin/notifications/test-email` and needs `transport.secure`.
+- The test-email route since 3.3 is `POST /api/admin/notifications/test-email` and needs `transport.secure`.
+- Immich 4 still answers the deprecated routes `/api/jobs` and `/api/system-config`. The tools call the current routes first and fall back to these.
+- Immich 4 loads new machine-learning model files by default. The results equal the earlier ones. On a GPU they run at half precision: the PP-OCRv6 text models then return no text for part of the photos on older NVIDIA cards, with no error in the log. Check results with `scripts/ml/ml_check.py`, not with the log.
+- `docker image prune` also deletes digest-pinned images that no container uses. `docker image ls` hides untagged images without `-a`. Remove old images by name.
+- A test copy of the server on a database clone has the same accounts, API keys and mail settings as the live server. Start it only with `scripts/upgrade/clone-test.compose.yml`, which switches the mail and the nightly jobs off.
 
 ## When to stop and ask
 

@@ -7,7 +7,7 @@ Chapter: `docs/03-configure.md`. Do it before the first upload.
 
 ## Steps
 1. Export the current settings and the defaults, keep both:
-   `KEY=$(cat ~/.config/immich-tools/admin.key); curl -s -H "x-api-key: $KEY" http://localhost:2283/api/system-config > settings-before.json; curl -s -H "x-api-key: $KEY" http://localhost:2283/api/system-config/defaults > defaults.json`
+   `KEY=$(cat ~/.config/immich-tools/admin.key); curl -s -H "x-api-key: $KEY" http://localhost:2283/api/admin/config > settings-before.json; curl -s -H "x-api-key: $KEY" http://localhost:2283/api/admin/config/defaults > defaults.json` (before Immich 3.2 the path is `/api/system-config`)
 2. Ask the person to set in the web app, Administration, Settings: storage template on with `{{y}}/{{MM}}/{{dd}}/{{filename}}`; metadata face import on; accepted video codecs h264 and hevc; accepted containers plus mp4; external domain when known. Or do it through the API: read the config, change the fields, `PUT /api/system-config` with the whole object.
 3. Set the search model and concurrency with the tool, dry run first:
    `python3 scripts/ml/set_remote_ml.py --api-key-file ~/.config/immich-tools/admin.key --clip-model ViT-B-16-SigLIP2__webli --concurrency faceDetection=4 --concurrency smartSearch=4 --dry-run`

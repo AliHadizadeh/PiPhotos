@@ -17,12 +17,14 @@ for lib in "$@"; do
 done
 echo "docker: $(docker ps --format '{{.Names}}={{.Status}}' | grep immich | sed 's/Up //; s/ (healthy)/ ok/' | tr '\n' ' ')"
 if [ -f "$KEY_FILE" ]; then
-  curl -s -H "x-api-key: $(cat "$KEY_FILE")" "$SERVER/api/jobs" | python3 -c '
+  # the current queue route first; the older one for servers that do not have it
+  { curl -sf -H "x-api-key: $(cat "$KEY_FILE")" "$SERVER/api/queues" || curl -s -H "x-api-key: $(cat "$KEY_FILE")" "$SERVER/api/jobs"; } | python3 -c '
 import json,sys; j=json.load(sys.stdin); out=[]
-for n,v in j.items():
-    c=v.get("jobCounts",{}); q=v.get("queueStatus",{})
-    if c.get("failed") or c.get("active") or c.get("waiting") or q.get("isPaused"):
-        out.append("%s a%s w%s f%s%s" % (n[:14], c.get("active"), c.get("waiting"), c.get("failed"), " PAUSED" if q.get("isPaused") else ""))
+rows = [(q["name"], q["statistics"], q["isPaused"]) for q in j] if isinstance(j, list) else \
+       [(n, v.get("jobCounts",{}), v.get("queueStatus",{}).get("isPaused")) for n,v in j.items()]
+for n,c,paused in rows:
+    if c.get("failed") or c.get("active") or c.get("waiting") or paused:
+        out.append("%s a%s w%s f%s%s" % (n[:14], c.get("active"), c.get("waiting"), c.get("failed"), " PAUSED" if paused else ""))
 print("jobs:", "; ".join(out) or "all idle")'
 fi
 echo "server log errors, last hour: $(docker logs immich_server --since 60m 2>&1 | grep -ci error)"

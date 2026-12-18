@@ -81,7 +81,7 @@ sudo curl -fsSL -o .env https://github.com/immich-app/immich/releases/latest/dow
 UPLOAD_LOCATION=/mnt/immich/media
 DB_DATA_LOCATION=/opt/immich/db
 TZ=Your/Timezone
-IMMICH_VERSION=v3          # pin a version; read the release notes before you change it
+IMMICH_VERSION=v4          # pin a major version; read the release notes before you change it
 DB_PASSWORD=<random letters and digits, 32 characters>
 ```
 
@@ -118,6 +118,6 @@ ls /mnt/immich/media                                  # backups encoded-video li
 
 ## 2.7 Habits
 
-- Upgrade Immich only after you read the release notes. Pin the version in `.env`.
+- Upgrade Immich only after you read the release notes. Pin the version in `.env`. [Chapter 10](10-upgrading.md) has the steps.
 - Keep the `docker-compose.yml` from the release unchanged. Put your values in `.env`.
 - Never run `docker compose down -v`. The `-v` deletes the machine-learning model cache.

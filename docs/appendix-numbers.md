@@ -9,9 +9,12 @@ Rates we measured, for planning. Setup: Pi 5 with 16 GB, NVMe for the system and
 | Migration tool, one library, two workers, Pi also making thumbnails | 15 to 25 MB/s |
 | Two libraries at once | about 40 MB/s combined |
 | Phone backup through the app over Wi-Fi | about 160 items per minute |
-| Database dump | about 10 KB per asset, written at about 4 MB/s |
+| Database dump, Immich 3.3 on Postgres 14 | about 10 KB per asset, written at about 4 MB/s |
+| Database dump, Immich 4.0 on Postgres 19 | about 7 KB per asset, written at about 10 MB/s |
 
 ## Machine learning
+
+With the model files of Immich 3.3:
 
 | Task | GPU machine | Pi 5 under load |
 |---|---|---|
@@ -24,6 +27,37 @@ Rates we measured, for planning. Setup: Pi 5 with 16 GB, NVMe for the system and
 | Thumbnails, on the Pi, concurrency 3 | 45 to 75 images per minute | |
 
 Rule of thumb: the first machine-learning pass over a library takes one night with the GPU machine and about two weeks on the Pi alone.
+
+With the model files of Immich 4, against the earlier files on the same photos. One photo is search, faces and text recognition together:
+
+| Where | Earlier files | Immich 4 files |
+|---|---|---|
+| GPU container | 3.7 photos per second | 16 photos per second |
+| CPU container on the GPU machine | 1.4 photos per second | 3.2 photos per second |
+| The Pi's own container | 0.45 photos per second | 0.51 photos per second |
+| Video memory per card, all three tasks loaded | about 3 GB | 7 to 8 GB |
+| Memory of the Pi's container | 1.6 GB | 1.3 GB |
+| Model volume on the GPU machine | 4.8 GB | 9.3 GB, the earlier files stay in it |
+
+Text models with the Immich 4 files:
+
+| Text model | File size | Video memory per worker | Photos with text that come back empty on a Pascal-era GPU | Text found on a CPU |
+|---|---|---|---|---|
+| PP-OCRv5_mobile | 21 MB | 2.5 GB | none | the reference |
+| PP-OCRv6_small | 31 MB | 2.7 GB | 2.5 % | 7 % more |
+| PP-OCRv6_medium | 138 MB | 5.1 GB | 28 % | 18 % more, at 0.9 photos per second |
+
+## Upgrades
+
+| What | Value |
+|---|---|
+| Patch release: the server and the Pi's machine-learning container restart | about 10 s offline |
+| Minor release with 3 database migrations | 24 s offline |
+| Immich 3.4 to 4.0: 13 migrations, both search indexes built again, more than 100,000 assets | 77 s offline |
+| Postgres 14 to 19 with Immich's upgrade image, 4 GB of database files | 43 s offline |
+| Search index rebuild after the Postgres upgrade | 19 s |
+| Database clone with `pg_basebackup`, 1.2 GB | 4 s |
+| Start of a second Immich on the clone until it answers | 12 to 15 s |
 
 ## Video
 

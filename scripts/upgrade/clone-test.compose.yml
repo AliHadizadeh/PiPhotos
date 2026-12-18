@@ -1,0 +1,65 @@
+# A throwaway second Immich for testing an upgrade on a clone of the database. See docs/10-upgrading.md.
+# The real library is mounted read-only. Thumbnails, uploads and dumps of the test go to scratch folders
+# under TEST_ROOT/media, the same layout as the live media folder.
+# Values come from the .env file next to this file:
+#   TEST_ROOT         the test folder on the NVMe, for example /opt/immich-test
+#   TEST_VERSION      the Immich version to test, for example v5.0.0
+#   TEST_DB_IMAGE     the database image; start with the exact image line of the live compose file
+#   UPLOAD_LOCATION   the live media folder, for example /mnt/immich/media
+#   DB_PASSWORD, DB_USERNAME, DB_DATABASE_NAME, TZ   copied from the live .env
+# The IMMICH_CONFIG_... variables need Immich 4 or newer in the test stack. They keep the copy from sending mail,
+# from talking to your real machine-learning machine and from starting nightly work.
+name: immich_test
+
+services:
+  immich-server:
+    container_name: immich_test_server
+    image: ghcr.io/immich-app/immich-server:${TEST_VERSION}
+    volumes:
+      - ${TEST_ROOT}/media:/data
+      - ${UPLOAD_LOCATION}/library:/data/library:ro      # the originals: read-only, the test cannot change them
+      - ${TEST_ROOT}/cache:/cache
+      - /etc/localtime:/etc/localtime:ro
+    env_file:
+      - .env
+    environment:
+      IMMICH_IGNORE_MOUNT_CHECK_ERRORS: 'true'           # the read-only folder fails the write check, on purpose
+      IMMICH_CONFIG_NOTIFICATIONS_SMTP_ENABLED: 'false'
+      IMMICH_CONFIG_MACHINE_LEARNING_URLS: 'http://immich-machine-learning:3003'
+      IMMICH_CONFIG_NEW_VERSION_CHECK_ENABLED: 'false'
+      IMMICH_CONFIG_NIGHTLY_TASKS_MISSING_THUMBNAILS: 'false'
+      IMMICH_CONFIG_NIGHTLY_TASKS_CLUSTER_NEW_FACES: 'false'
+      IMMICH_CONFIG_NIGHTLY_TASKS_GENERATE_MEMORIES: 'false'
+      IMMICH_CONFIG_NIGHTLY_TASKS_DATABASE_CLEANUP: 'false'
+      IMMICH_CONFIG_LIBRARY_SCAN_ENABLED: 'false'
+    ports:
+      - '2284:2283'                                      # the live server keeps 2283
+    depends_on:
+      - redis
+      - database
+    restart: 'no'
+
+  immich-machine-learning:
+    container_name: immich_test_ml
+    image: ghcr.io/immich-app/immich-machine-learning:${TEST_VERSION}
+    volumes:
+      - ${TEST_ROOT}/model-cache:/cache
+    restart: 'no'
+
+  redis:
+    container_name: immich_test_redis
+    image: docker.io/valkey/valkey:9
+    restart: 'no'
+
+  database:
+    container_name: immich_test_postgres
+    image: ${TEST_DB_IMAGE}
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_DB: ${DB_DATABASE_NAME}
+      POSTGRES_INITDB_ARGS: '--data-checksums'
+    volumes:
+      - ${TEST_ROOT}/db:/var/lib/postgresql/data
+    shm_size: 128mb
+    restart: 'no'

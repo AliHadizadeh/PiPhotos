@@ -16,7 +16,7 @@ Chapter: `docs/09-recovery.md`. Slow down. Nothing here is urgent enough to skip
 ## B. The NVMe died, the photo disk works
 1. Operating system and Docker as in runbook 02. Restore `docker-compose.yml` and `.env` from the backup disk's `config/`, same `DB_PASSWORD`.
 2. Mount the photo disk at `/mnt/immich`.
-3. Restore the newest dump from `/mnt/immich/media/backups` with the commands in chapter 9.3, which follow the Immich documentation for the installed version. Read that documentation first. Keep any old database directory until the check in step 5.
+3. Restore the newest dump from `/mnt/immich/media/backups` with the commands in chapter 9.3, which follow the Immich documentation for the installed version. Read that documentation first. The dump's name carries the Immich and Postgres versions that wrote it: the restored stack must run the same versions or newer ones. Keep any old database directory until the check in step 5.
 4. `sudo docker compose up -d`.
 5. Check: ping, an old album, a person, a search, asset counts per user against the last report mail. Then "Generate Thumbnails" in missing mode if previews are missing.
 6. Reinstall the tools and the timers.
