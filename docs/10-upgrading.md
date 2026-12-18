@@ -12,7 +12,7 @@ We used this chapter for every release from 3.3.5 to 3.4.3, and for the move to 
 | Compose file | Each release ships its own `docker-compose.yml`. A patch release rarely changes it. A major release does. |
 | Database | The image line in the compose file. A new major version of Postgres is a separate, one-way step ([10.6](#106-a-new-major-version-of-postgres)). |
 | GPU machine | The image tags in its own compose file ([chapter 4](04-ml-offload.md)). Same major version as the Pi. |
-| Phone apps | The app store. Immich 4 accepts the apps of version 3 and 4. |
+| Phone apps | The app store. After a major server upgrade, update them the same day: a version 3 app still connects to Immich 4, but its search fails. |
 
 Three kinds of release:
 
@@ -206,7 +206,7 @@ To test a new machine-learning image before the switch, start it as an extra con
 1. `python3 scripts/upgrade/upgrade_check.py compare --dir ~/upgrade-snapshot --api-key-file ~/.config/immich-tools/admin.key --delete`. Expect identical row counts, no schema drift, idle queues, and only the settings that the release notes name.
 2. `python3 scripts/ml/ml_check.py --api-key-file ~/.config/immich-tools/admin.key`. Every address must say OK.
 3. `backup_helpers.py dump` once more. The backup job depends on it.
-4. Open the web app at home and over Tailscale. Open the phone app.
+4. Open the web app at home and over Tailscale. Open the phone app and search for something in it.
 5. Read the next report mail of the weekly backup.
 
 Then clean up, after a week or two without trouble:
@@ -231,7 +231,7 @@ Write the upgrade into your record: versions before and after, the offline time,
 | Settings | Thumbnail size 250 to 360 for new photos, passkey login on, a "Backups" button in the administration | Nothing |
 | Web security headers | On by default | Nothing: plain HTTP at home and Tailscale both work |
 | API | The older job and settings routes still answer, marked as deprecated ([appendix](appendix-api.md)) | The tools call the current routes first and fall back to the older ones |
-| Phone apps | Version 3 apps work with the server | Nothing |
+| Phone apps | A version 3 app still connects, but its search fails: the search reply no longer has the fields that app requires ([appendix](appendix-api.md)) | Updated the app to version 4, which fixed it |
 
 Notes:
 

@@ -26,12 +26,14 @@ Chapter: `docs/10-upgrading.md`. A patch or minor release is routine. A major re
 4. Set the major tag in `.env`. Put the release's compose file in place. Pull, `up -d`, follow the log.
 5. A new Postgres major version is its own step with its own check (chapter 10.6): `down`, upgrade image, database alone, wait for "Major upgrade ... complete", release image, `up -d`.
 6. Steps 7 to 9 of the routine above.
+7. Tell the person to update the phone apps to the new major version and to run a search in the app. The search of a version 3 app fails against Immich 4.
 
 ## Checks
 - `upgrade_check.py compare`: identical row counts, "No schema drift detected", idle queues, searches with the same top result. Every changed setting is one the release notes name.
 - `ml_check.py`: every address OK. Lowest cosine above 0.999. Face and text counts close to the stored ones.
 - `sudo docker compose ps`: four healthy containers. `sudo docker logs immich_server --since 10m | grep -c ERROR` is 0.
 - The web app loads at home and over Tailscale.
+- After a major release: the phone app is on the same major version as the server, and a search in it returns results.
 
 ## Stop conditions
 - A release note marked breaking that you cannot map to this setup: report, do not upgrade.

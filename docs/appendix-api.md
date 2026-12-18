@@ -83,7 +83,7 @@ Checked against the API document of 4.0.0 and on a running server in December 20
 - The API document lists `PATCH` in place of `PUT` for `/api/assets/{id}` and `/api/people/{id}`. The server still accepts `PUT`. Immich plans to remove it in version 5.
 - `POST /api/people/{id}/merge` is marked deprecated. Read the body of `POST /api/people/merge` in the API document before you use either.
 - `POST /api/assets` no longer has `deviceAssetId` and `deviceId`. The server ignores them. New optional fields: `filename`, `metadata`.
-- Search replies hold `assets.items`, `assets.count` and `assets.nextPage`. They no longer hold `total` or `facets`.
+- Search replies hold `assets.items`, `assets.count` and `assets.nextPage`. They no longer hold `albums`, `assets.total` or `assets.facets`. The version 3 phone app requires all three, so its search fails against a version 4 server until the app is updated.
 - Queue names in 4.0: `thumbnailGeneration`, `metadataExtraction`, `videoConversion`, `faceDetection`, `facialRecognition`, `smartSearch`, `duplicateDetection`, `ocr`, `sidecar`, `library`, `storageTemplateMigration`, `backupDatabase`, `integrityCheck`, `backgroundTask`, `migration`, `search`, `notifications`, `workflow`, `editor`.
 - Every setting can be forced from the environment of the server container: `IMMICH_CONFIG_` plus the path of the setting in capitals with underscores, for example `IMMICH_CONFIG_NOTIFICATIONS_SMTP_ENABLED=false`. `scripts/upgrade/clone-test.compose.yml` uses this to keep a test copy quiet.
 - `docker exec immich_server immich-admin schema-check` prints "No schema drift detected" when the database matches the version.
