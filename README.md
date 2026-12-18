@@ -31,6 +31,7 @@ I built PiPhotos to move my 2+ TB library out of Apple Photos without losing the
 | 7 | [Remote access](docs/07-remote-access.md) | 1 h |
 | 8 | [Backup](docs/08-backup.md) | 2 h plus one night |
 | 9 | [Recovery](docs/09-recovery.md) | Read before you need it |
+| 10 | [Upgrading](docs/10-upgrading.md) | 15 min, or an afternoon for a major release |
 
 More details: [Lessons learned](docs/00-lessons.md) · [Performance measurements](docs/appendix-numbers.md) · [API routes for scripts and agents](docs/appendix-api.md)
 
@@ -49,6 +50,8 @@ Immich addressed those problems for my setup. Another unexpected benefit was bei
 I developed this setup iteratively with Claude: describe a goal, try an approach, measure and check the result, fix what failed, and document what worked. This is **one tested setup**, not a survey of every possible configuration.
 
 **Tested in November 2026** with Immich v3.3.5, Raspberry Pi OS 64-bit (kernel 6.18), Docker 29 / Compose v5, Tailscale 1.104, tinytuya 1.20, and Python 3.13 on the Pi / 3.14 on the Mac.
+
+**Upgraded in December 2026** to Immich v4.0.0 with Postgres 19, as [chapter 10](docs/10-upgrading.md) describes. The backup, machine-learning and upgrade tools ran again on that version. The migration and cleanup tools of chapters 5 and 6 were last run on v3.3.5.
 
 ## Layout
 

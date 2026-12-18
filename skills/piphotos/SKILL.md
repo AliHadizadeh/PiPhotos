@@ -23,6 +23,7 @@ This skill is the agent entry point of the PiPhotos handbook in this repository.
 | Tailscale and the phone shortcut | `agent/runbooks/07-remote-access.md` |
 | backup disk, plug, weekly job, email | `agent/runbooks/08-backup.md` |
 | a disk died, a file is corrupt | `agent/runbooks/09-recovery.md` |
+| upgrade Immich, Postgres or the machine-learning images | `agent/runbooks/10-upgrading.md` |
 
 3. Collect the site values the runbook lists under "Needs" before the first command. Ask the person for the ones you cannot read from the machine.
 4. Run the steps in order. Run every check. Stop on a failed check or a stop condition and report.
@@ -33,7 +34,8 @@ This skill is the agent entry point of the PiPhotos handbook in this repository.
 - `scripts/migrate/`: the Apple Photos migration tool.
 - `scripts/post/`: machine-learning stages, face reconciliation, names, duplicates, videos.
 - `scripts/dates/`: camera clock calibration and date shifts.
-- `scripts/ml/`: compose file for the GPU machine, settings tool, benchmark.
+- `scripts/ml/`: compose file for the GPU machine, settings tool, benchmark, result check.
+- `scripts/upgrade/`: snapshot and compare around an upgrade, compose file for a test copy.
 - `scripts/backup/`: the backup disk, the plug, the weekly job, email.
 - `scripts/checks/`: disk health and standby test.
 - `docs/appendix-api.md`: the Immich routes and tables the tools use. `docs/appendix-numbers.md`: measured rates for planning. `agent/RECORD-template.md`: the record format.

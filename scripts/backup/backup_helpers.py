@@ -2,7 +2,7 @@
 """Helpers for the weekly Immich backup (standard library only).
 
   dump                         ask Immich for a fresh database dump, wait for it, print the file name
-  export-config OUT            write Immich's system configuration (GET /api/system-config) to OUT
+  export-config OUT            write Immich's system configuration (GET /api/admin/config) to OUT
   verify [options]             compare files on the backup drive with Immich's SHA-1 checksums
   email --subject S --body-file F   send a report (3 tries; queued in state/pending-mail on failure)
   email --flush                     send queued mail;   email --dry ...  print instead of sending
@@ -12,7 +12,7 @@ Site values come from /etc/immich-tools/backup.conf. Secrets (mode 600): ADMIN_K
 SMTP_FILE, a JSON file {"host","port" (465 = SSL, 587 = STARTTLS),"user","password","from","to":[...]}, plus an
 optional "from_name", the sender name shown in the inbox (default "Immich on Pi"). Keep "from" a bare address.
 """
-import argparse, datetime, email.message, email.utils, glob, hashlib, json, os, random, smtplib, ssl, subprocess, sys, time, urllib.request
+import argparse, datetime, email.message, email.utils, glob, hashlib, json, os, random, smtplib, ssl, subprocess, sys, time, urllib.error, urllib.request
 
 
 CONF_FILE = os.environ.get('IMMICH_TOOLS_CONF', '/etc/immich-tools/backup.conf')
@@ -55,6 +55,44 @@ def api(method, path, body=None, timeout=60):
         return json.loads(txt) if txt else None
 
 
+# Immich API calls: the current ones first, the older (deprecated) ones as a fallback. The job then survives both the
+# removal of the old calls and a change to the newer ones, which Immich still marks as alpha.
+# IMMICH_BACKUP_LEGACY_API=1 tries the old calls first (for testing).
+LEGACY_FIRST = os.environ.get('IMMICH_BACKUP_LEGACY_API') == '1'
+GONE = (400, 404, 405, 410, 422, 501)       # endpoint missing, or the request shape is no longer accepted
+
+
+def api_first(calls):
+    """calls: [(method, path, body, pick)]; returns pick(response) of the first call the server accepts."""
+    calls = list(reversed(calls)) if LEGACY_FIRST else list(calls)
+    last = None
+    for method, path, body, pick in calls:
+        try:
+            return pick(api(method, path, body))
+        except urllib.error.HTTPError as e:
+            if e.code not in GONE:
+                raise
+            last = e
+        except (KeyError, TypeError) as e:      # the response no longer has the expected shape
+            last = e
+    raise last
+
+
+def get_config():
+    return api_first([('GET', '/admin/config', None, lambda r: r),
+                      ('GET', '/system-config', None, lambda r: r)])
+
+
+def start_dump():
+    return api_first([('POST', '/jobs', {'name': 'backup-database'}, lambda r: True),
+                      ('PUT', '/jobs/backupDatabase', {'command': 'start', 'force': False}, lambda r: True)])
+
+
+def dump_queue_counts():
+    return api_first([('GET', '/queues/backupDatabase', None, lambda r: r['statistics']),
+                      ('GET', '/jobs', None, lambda r: r['backupDatabase']['jobCounts'])])
+
+
 def newest_dump():
     files = sorted(glob.glob(os.path.join(DUMP_DIR, 'immich-db-backup-*.sql.gz')), key=os.path.getmtime)
     return files[-1] if files else None
@@ -63,11 +101,11 @@ def newest_dump():
 def cmd_dump(_args):
     before = newest_dump()
     t0 = time.time()
-    api('PUT', '/jobs/backupDatabase', {'command': 'start', 'force': False})
+    start_dump()
     deadline = t0 + 30 * 60
     while time.time() < deadline:
         time.sleep(10)
-        q = api('GET', '/jobs')['backupDatabase']['jobCounts']
+        q = dump_queue_counts()
         busy = q.get('active', 0) + q.get('waiting', 0) + q.get('delayed', 0)
         new = newest_dump()
         if busy == 0 and new and new != before and os.path.getmtime(new) >= t0 - 5:
@@ -83,7 +121,7 @@ def cmd_dump(_args):
 
 
 def cmd_export_config(args):
-    cfg = api('GET', '/system-config')
+    cfg = get_config()
     fd = os.open(args.out, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, 'w') as f:
         json.dump(cfg, f, indent=2)
@@ -234,7 +272,7 @@ def cmd_deletion_stats(args):
     nxt = datetime.datetime.now() + datetime.timedelta(days=args.next_run_days)
     when = f'{nxt:%a} {nxt.day} {nxt:%b}'
     try:
-        days = int((api('GET', '/system-config').get('trash') or {}).get('days', 30))
+        days = int((get_config().get('trash') or {}).get('days', 30))
     except Exception:
         days = 30
     tp = tv = dp = dv = 0      # in the trash; of those, deleted by Immich before the next run. Live Photo motion parts are hidden.

@@ -35,7 +35,7 @@ The database is gone with it. The photos and the dumps are on the photo disk.
 1. Install the operating system and Docker as in [chapter 2](02-install.md).
 2. Restore `/opt/immich/docker-compose.yml` and `.env` from the backup disk's `config/` folder, or from your notes. Use the same `DB_PASSWORD`.
 3. Mount the photo disk at `/mnt/immich`.
-4. Restore the database from the newest dump, following the Immich documentation for your version. For Immich 3 the documented way is: with the stack stopped, remove the old database directory named in `DB_DATA_LOCATION` if one exists, then
+4. Restore the database from the newest dump, following the Immich documentation for your version. The name of a dump carries the Immich and Postgres versions that wrote it, for example `-v4.0.0-pg19.0`. Restore it into the same versions or newer ones, never into older ones: use the compose file and `.env` from the backup disk's `config/` folder. With Postgres 19 the database files sit in a folder `19` under `DB_DATA_LOCATION`. For Immich 3 the documented way is: with the stack stopped, remove the old database directory named in `DB_DATA_LOCATION` if one exists, then
 
 ```bash
 cd /opt/immich
